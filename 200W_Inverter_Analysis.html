@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>200W 车载逆变器 - 竞品参数分析报告</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #f8f9fb;
+  --card-bg: #ffffff;
+  --primary: #2563eb;
+  --primary-light: #eff6ff;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --border: #e2e8f0;
+  --success: #16a34a;
+  --warning: #ea580c;
+  --accent: #7c3aed;
+  --highlight: #fef3c7;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.04);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: 0.2s ease;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.header {
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 32px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+.header-inner { max-width: 1440px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+.header h1 { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.header h1 span { color: var(--primary); }
+.header .date { font-size: 13px; color: var(--text-secondary); }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+}
+.badge-blue { background: var(--primary-light); color: var(--primary); }
+.badge-green { background: #f0fdf4; color: var(--success); }
+.badge-amber { background: #fffbeb; color: var(--warning); }
+
+.container { max-width: 1440px; margin: 0 auto; padding: 28px 32px; }
+
+/* Summary Cards */
+.summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+.summary-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: var(--shadow);
+  transition: box-shadow var(--transition);
+}
+.summary-card:hover { box-shadow: var(--shadow-lg); }
+.summary-card .label { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-bottom: 4px; }
+.summary-card .value { font-size: 28px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+.summary-card .sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.summary-card .icon { font-size: 22px; margin-bottom: 6px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; margin-bottom: 24px; box-shadow: var(--shadow); }
+.tab-btn {
+  flex: 1; padding: 10px 20px; border: none; background: transparent; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 600; color: var(--text-secondary); cursor: pointer; transition: all var(--transition);
+}
+.tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 1px 3px rgba(37,99,235,0.3); }
+.tab-btn:hover:not(.active) { background: #f1f5f9; color: var(--text); }
+
+/* Panel */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Table */
+.table-wrapper {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+}
+.table-controls { display: flex; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); align-items: center; flex-wrap: wrap; }
+.table-controls input {
+  padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 13px; outline: none; width: 240px; transition: border-color var(--transition);
+}
+.table-controls input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+.table-controls select {
+  padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 13px; outline: none; background: #fff; cursor: pointer;
+}
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead { background: #f8fafc; position: sticky; top: 0; z-index: 10; }
+th {
+  padding: 10px 14px; text-align: left; font-weight: 600; color: var(--text-secondary);
+  white-space: nowrap; border-bottom: 2px solid var(--border); cursor: pointer; user-select: none;
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+th:hover { color: var(--primary); }
+th .sort-icon { margin-left: 4px; font-size: 10px; opacity: 0.4; }
+th.sorted .sort-icon { opacity: 1; color: var(--primary); }
+td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; max-width: 260px; }
+tr:hover td { background: #f8fafc; }
+tr:last-child td { border-bottom: none; }
+.param-label { font-weight: 600; color: var(--text); white-space: nowrap; font-size: 12px; background: #f8fafc; }
+.highlight-cell { background: var(--highlight) !important; font-weight: 600; }
+.best-value { display: inline-block; padding: 1px 6px; border-radius: 3px; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; margin-left: 4px; }
+
+/* Chart Grid */
+.chart-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 24px; }
+.chart-grid.single { grid-template-columns: 1fr; }
+.chart-card {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px 24px; box-shadow: var(--shadow);
+}
+.chart-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+.chart-card.full { grid-column: 1 / -1; }
+.chart-container { position: relative; width: 100%; }
+.chart-container canvas { width: 100% !important; }
+
+/* Feature Highlights */
+.feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.feature-card {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px 24px; box-shadow: var(--shadow);
+}
+.feature-card .ft-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+.feature-card .ft-detail { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+.ft-highlight { color: var(--primary); font-weight: 600; }
+
+/* Tooltip */
+.tooltip-hint { font-size: 12px; color: var(--text-secondary); margin-top: 6px; font-style: italic; }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .chart-grid { grid-template-columns: 1fr; }
+  .feature-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .container { padding: 16px; }
+  .header { padding: 14px 16px; }
+  .summary-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <h1>200W 车载逆变器 · <span>竞品参数分析报告</span></h1>
+      <div class="date">数据来源：亚马逊美国站 · 共 10 款竞品</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <span class="badge badge-blue">内部汇报</span>
+      <span class="badge badge-green">10 款产品</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Summary Cards -->
+  <div class="summary-grid" id="summaryCards"></div>
+
+  <!-- Tab Navigation -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('overview')">总览</button>
+    <button class="tab-btn" onclick="switchTab('compare')">参数对比表</button>
+    <button class="tab-btn" onclick="switchTab('price')">价格与销量</button>
+    <button class="tab-btn" onclick="switchTab('features')">功能特征</button>
+  </div>
+
+  <!-- Tab: Overview -->
+  <div class="panel active" id="panel-overview">
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>售价对比（美元）</h3>
+        <div class="chart-container"><canvas id="chartPrice"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>子销量对比</h3>
+        <div class="chart-container"><canvas id="chartSales"></canvas></div>
+      </div>
+      <div class="chart-card full">
+        <h3>售价 vs 子销量 气泡分析</h3>
+        <div class="chart-container"><canvas id="chartBubble"></canvas></div>
+        <div class="tooltip-hint">气泡大小 = 额定功率等级 · 点击图例切换显示</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Comparison Table -->
+  <div class="panel" id="panel-compare">
+    <div class="table-wrapper">
+      <div class="table-controls">
+        <input type="text" id="tableSearch" placeholder="搜索参数关键词..." oninput="filterTable()">
+        <select id="paramFilter" onchange="filterTable()">
+          <option value="all">全部参数类别</option>
+        </select>
+        <span style="font-size:12px;color:var(--text-secondary);margin-left:auto;">点击表头排序</span>
+      </div>
+      <div class="table-scroll">
+        <table id="mainTable"><thead></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Price Analysis -->
+  <div class="panel" id="panel-price">
+    <div class="chart-grid single">
+      <div class="chart-card">
+        <h3>200W vs 300W 产品价格分布</h3>
+        <div class="chart-container"><canvas id="chartPriceGroup"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>价格 - 销量关系</h3>
+        <div class="chart-container"><canvas id="chartPriceSales"></canvas></div>
+      </div>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="ft-title">价格区间</div>
+        <div class="ft-detail">最低 <span class="ft-highlight">$19.98</span>（B074KWP2HJ）<br>最高 <span class="ft-highlight">$31.99</span>（B0D6XVQ4FF）<br>平均 <span class="ft-highlight">$25.69</span></div>
+      </div>
+      <div class="feature-card">
+        <div class="ft-title">200W 产品均价</div>
+        <div class="ft-detail">6款 200W 产品<br>均价 <span class="ft-highlight">$23.20</span><br>最低 $19.98 | 最高 $28.49</div>
+      </div>
+      <div class="feature-card">
+        <div class="ft-title">300W 产品均价</div>
+        <div class="ft-detail">4款 300W 产品<br>均价 <span class="ft-highlight">$29.46</span><br>最低 $25.98 | 最高 $31.99</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Features -->
+  <div class="panel" id="panel-features">
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>USB 接口配置分布</h3>
+        <div class="chart-container"><canvas id="chartUSB"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>波形类型分布</h3>
+        <div class="chart-container"><canvas id="chartWaveform"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>认证分布</h3>
+        <div class="chart-container"><canvas id="chartCert"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>质保期对比</h3>
+        <div class="chart-container"><canvas id="chartWarranty"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ====== EMBEDDED DATA FROM EXCEL ======
+const RAW_DATA = {
+  "competitors": [
+    {"ASIN":"B0CFB6T2QN","售价":"20.85美元","子销量":"7000","额定功率":"200瓦","切换方式":"按键开关","屏幕显示方式":"无屏幕","点烟器保险丝":"内置保险丝","点烟器线长":"约18英寸（~46cm）","输入额定电压":"直流12伏","USB-A 数量":"2个","USB-A 输出功率":"4.8A双口（约24W总）/ QC 18W×1","USB-C 数量":"1个","USB-C 输出功率":"20W（PD）","AC插口数量":"2个","AC插口规格":"美标110V","实验波形":"纯正弦波（Pure Sine Wave）","最大转化率":"高效（未标记具体%）","功能保护":"过热/欠压/过压/过载/短路","产品尺寸":"5英寸长 × 2.7英寸宽 × 1.4英寸高","质保":"1年","认证":"GRS回收材料认证"},
+    {"ASIN":"B0D66G9B67","售价":"28.49美元","子销量":"500","额定功率":"200瓦","切换方式":"按键开关","屏幕显示方式":"数字LED电压显示","点烟器保险丝":"内置保险丝（UL认证）","点烟器线长":"未明确说明","输入额定电压":"直流12伏","USB-A 数量":"2个","USB-A 输出功率":"24瓦","USB-C 数量":"1个","USB-C 输出功率":"65W（PD）","AC插口数量":"2个","AC插口规格":"美标110V","实验波形":"修正正弦波","最大转化率":"高效（未标记具体%）","功能保护":"过热/欠压/过压/过载/短路","产品尺寸":"5.5英寸长 × 3英寸宽 × 1.4英寸高","质保":"1年","认证":"UL/GRS"},
+    {"ASIN":"B0D6XVQ4FF","售价":"31.99美元","子销量":"50","额定功率":"300瓦","切换方式":"未明确说明","屏幕显示方式":"LED显示屏（电压/电流/功率）","点烟器保险丝":"内置保险丝","点烟器线长":"未明确说明","输入额定电压":"直流12伏","USB-A 数量":"2个","USB-A 输出功率":"24W×2","USB-C 数量":"2个","USB-C 输出功率":"65W+24W可切换","AC插口数量":"2个","AC插口规格":"美标110V","实验波形":"修正正弦波","最大转化率":"未标记","功能保护":"过热/欠压/过压/过载/短路","产品尺寸":"5.45英寸长 × 2.9英寸宽 × 1.38英寸高","质保":"1年","认证":"未约定"},
+    {"ASIN":"B0D8YFR7LB","售价":"25.98美元","子销量":"3000","额定功率":"300瓦","切换方式":"未明确说明","屏幕显示方式":"无屏幕","点烟器保险丝":"内置保险丝（FCC认证）","点烟器线长":"未明确说明","输入额定电压":"直流12伏","USB-A 数量":"2个（24W×2）","USB-A 输出功率":"24W×2","USB-C 数量":"2个","USB-C 输出功率":"24W/65W可切换","AC插口数量":"2个","AC插口规格":"美标110V","实验波形":"修正正弦波","最大转化率":"90%","功能保护":"过热/欠压/过压/过载/短路（FCC）","产品尺寸":"5.43英寸长 × 2.75英寸宽 × 1.4英寸高","质保":"1年","认证":"美国联邦通信委员会（FCC）"},
+    {"ASIN":"B0DRN8YS72","售价":"29.98美元","子销量":"","额定功率":"300瓦","切换方式":"未明确说明","屏幕显示方式":"LED显示屏（电压/错误码E1-E5）","点烟器保险丝":"内置保险丝","点烟器线长":"未明确说明","输入额定电压":"直流12伏","USB-A 数量":"2个","USB-A 输出功率":"24瓦","USB-C 数量":"1个","USB-C 输出功率":"24瓦","AC插口数量":"2个","AC插口规格":"美标110V","实验波形":"修正正弦波","最大转化率":"未标记","功能保护":"过热/欠压/过压/过载/短路","产品尺寸":"5.43英寸长 × 2.75英寸宽 × 1.4英寸高","质保":"1年","认证":"未约定"},
+    {"ASIN":"B0CF976843","售价":"20.98美元","子销量":"500","额定功率":"200瓦","切换方式":"LED 极限（红/绿）","屏幕显示方式":"无屏幕","点烟器保险丝":"内置保险丝（UL认证）","点烟器线长":"未明确说明","输入额定电压":"直流12伏","USB-A 数量":"2个（含QC 18W×1）","USB-A 输出功率":"18W（QC）+ 2.4A（5V）","USB-C 数量":"1个（20W）","USB-C 输出功率":"20瓦","AC插口数量":"2个","AC插口规格":"美标110V","实验波形":"修正正弦波","最大转化率":"高效（未标记）","功能保护":"过热/欠压/过压/过载/短路（UL）","产品尺寸":"5英寸长 × 2.7英寸宽 × 1.4英寸高","质保":"1年","认证":"UL"},
+    {"ASIN":"B0F43H3KRW","售价":"29.89美元","子销量":"100","额定功率":"300瓦","切换方式":"LED 极限（红/绿）","屏幕显示方式":"无屏幕","点烟器保险丝":"内置保险丝","点烟器线长":"未明确说明","输入额定电压":"直流12伏","USB-A 数量":"2个（含QC 24W）","USB-A 输出功率":"24W（QC）","USB-C 数量":"1个（24W）","USB-C 输出功率":"24瓦","AC插口数量":"2个","AC插口规格":"美标110V","实验波形":"修正正弦波","最大转化率":"未标记","功能保护":"过热/欠压/过压/过载/短路","产品尺寸":"5英寸长 × 2.7英寸宽 × 1.4英寸高","质保":"1年","认证":"未约定"},
+    {"ASIN":"B074KWP2HJ","售价":"19.98美元","子销量":"500","额定功率":"200瓦","切换方式":"LED指示灯（绿=运行/红=故障）","屏幕显示方式":"无屏幕","点烟器保险丝":"内置保险丝（FCC/CE/RoHS）","点烟器线长":"约10英寸（~25cm）","输入额定电压":"直流12伏","USB-A 数量":"4个","USB-A 输出功率":"6.2A共用（约5V/2.4A×2）","USB-C 数量":"0","USB-C 输出功率":"无","AC插口数量":"2个","AC插口规格":"美标110V","实验波形":"修正正弦波","最大转化率":"100%（标称）","功能保护":"过热/欠压/过压/过载/短路","产品尺寸":"长 3.13 英寸 × 宽 1.47 英寸 × 高 4.82 英寸","质保":"18个月","认证":"FCC / CE / RoHS"},
+    {"ASIN":"B07F8J7X6K","售价":"23.73美元","子销量":"","额定功率":"200瓦","切换方式":"LED指示灯（绿=运行/红=故障）","屏幕显示方式":"无屏幕","点烟器保险丝":"内置保险丝（FCC/CE/UL）","点烟器线长":"约10英寸（~25cm）","输入额定电压":"直流12伏","USB-A 数量":"4个","USB-A 输出功率":"6.2A共用（约5V/2.4A×2）","USB-C 数量":"0","USB-C 输出功率":"无","AC插口数量":"2个","AC插口规格":"美标110V","实验波形":"修正正弦波","最大转化率":"100%（标称）","功能保护":"过热/欠压/过压/过载/短路（FCC/CE/UL）","产品尺寸":"长3.2英寸 × 宽2.5英寸 × 高1.5英寸","质保":"18个月","认证":"FCC / CE / UL"},
+    {"ASIN":"B09QFZ6W9L","售价":"24.99美元","子销量":"300","额定功率":"200瓦","切换方式":"独立AC开关","屏幕显示方式":"LED电压显示","点烟器保险丝":"双15A可更换保险丝","点烟器线长":"未明确说明","输入额定电压":"直流12伏","USB-A 数量":"2个（QC 3.0×1 + 2.4A×1）","USB-A 输出功率":"QC 3.0（18W）+ 2.4A","USB-C 数量":"1个（PD 27W）","USB-C 输出功率":"27W（PD）","AC插口数量":"2个","AC插口规格":"美标110V","实验波形":"修正正弦波","最大转化率":"未标记","功能保护":"6层保护（过压/欠压/过流/短路/过载/过温）+双保险丝","产品尺寸":"5.9英寸长 × 3英寸宽 × 1.3英寸高","质保":"2年","认证":"未约定"}
+  ],
+  "parameters": ["售价","子销量","额定功率","切换方式","屏幕显示方式","点烟器保险丝","点烟器线长","输入额定电压","USB-A 数量","USB-A 输出功率","USB-C 数量","USB-C 输出功率","AC插口数量","AC插口规格","实验波形","最大转化率","功能保护","产品尺寸","质保","认证"]
+};
+
+const comps = RAW_DATA.competitors;
+const params = RAW_DATA.parameters;
+
+// ====== HELPER: Parse numeric price ======
+function parsePrice(p) {
+  const m = p.match(/([\d.]+)/);
+  return m ? parseFloat(m[1]) : 0;
+}
+
+// ====== HELPER: Parse sales ======
+function parseSales(s) {
+  if (!s || s === '') return null;
+  return parseInt(s) || 0;
+}
+
+// ====== HELPER: Short ASIN label ======
+function shortASIN(asin) {
+  return asin.length > 10 ? asin.slice(0,10)+'...' : asin;
+}
+
+// ====== BUILD SUMMARY CARDS ======
+(function buildSummary() {
+  const prices = comps.map(c => parsePrice(c['售价'])).filter(p => p > 0);
+  const minP = Math.min(...prices);
+  const maxP = Math.max(...prices);
+  const avgP = (prices.reduce((a,b)=>a+b,0) / prices.length).toFixed(2);
+  const salesData = comps.map(c => parseSales(c['子销量'])).filter(s => s !== null);
+  const totalSales = salesData.reduce((a,b)=>a+b,0);
+  const pureSine = comps.filter(c => c['实验波形'].includes('纯正弦波')).length;
+  const hasUSBC = comps.filter(c => { const v = c['USB-C 数量']; return v && v !== '0'; }).length;
+
+  document.getElementById('summaryCards').innerHTML = `
+    <div class="summary-card">
+      <div class="icon">&#128176;</div>
+      <div class="label">价格区间</div>
+      <div class="value">$${minP} - $${maxP}</div>
+      <div class="sub">均价 $${avgP} · ${prices.length} 款产品</div>
+    </div>
+    <div class="summary-card">
+      <div class="icon">&#128200;</div>
+      <div class="label">月销量合计（有数据）</div>
+      <div class="value">${totalSales.toLocaleString()}</div>
+      <div class="sub">最高单品 7,000/月</div>
+    </div>
+    <div class="summary-card">
+      <div class="icon">&#9889;</div>
+      <div class="label">纯正弦波产品</div>
+      <div class="value">${pureSine} / ${comps.length}</div>
+      <div class="sub">仅 1 款采用纯正弦波输出</div>
+    </div>
+    <div class="summary-card">
+      <div class="icon">&#128268;</div>
+      <div class="label">配备 USB-C 产品</div>
+      <div class="value">${hasUSBC} / ${comps.length}</div>
+      <div class="sub">2 款无 USB-C 接口</div>
+    </div>
+  `;
+})();
+
+// ====== TAB SWITCHING ======
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`).classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+  
+  // Redraw charts when switching tabs
+  setTimeout(() => {
+    if (tab === 'overview') { drawOverviewCharts(); }
+    if (tab === 'price') { drawPriceCharts(); }
+    if (tab === 'features') { drawFeatureCharts(); }
+  }, 100);
+}
+
+// ====== COMPARISON TABLE ======
+let sortCol = -1, sortDir = 1;
+
+function buildCompareTable() {
+  const thead = document.querySelector('#mainTable thead');
+  const tbody = document.querySelector('#mainTable tbody');
+  
+  // Headers
+  let h = '<tr><th onclick="sortTable(-1)">参数</th>';
+  comps.forEach((c, i) => {
+    h += `<th onclick="sortTable(${i})" class="sorted"><span style="color:var(--primary)">${shortASIN(c.ASIN)}</span><span class="sort-icon">&#9660;</span></th>`;
+  });
+  h += '</tr>';
+  thead.innerHTML = h;
+  
+  // Body
+  tbody.innerHTML = '';
+  params.forEach(p => {
+    let tr = '<tr>';
+    tr += `<td class="param-label">${p}</td>`;
+    const vals = comps.map(c => c[p] || '');
+    comps.forEach((c, i) => {
+      const v = c[p] || '';
+      let cls = '';
+      if (p === '售价') {
+        const pr = parsePrice(v);
+        if (pr === Math.min(...comps.map(x => parsePrice(x['售价'])))) cls = ' highlight-cell';
+        if (pr === Math.max(...comps.map(x => parsePrice(x['售价'])))) cls = ' highlight-cell';
+      }
+      if (p === '子销量') {
+        const sl = parseSales(v);
+        const allSales = comps.map(x => parseSales(x['子销量'])).filter(s => s !== null);
+        if (sl && sl === Math.max(...allSales)) cls = ' highlight-cell';
+      }
+      tr += `<td class="${cls}">${v || '—'}</td>`;
+    });
+    tr += '</tr>';
+    tbody.innerHTML += tr;
+  });
+
+  // Populate filter dropdown
+  const sel = document.getElementById('paramFilter');
+  sel.innerHTML = '<option value="all">全部参数类别</option>';
+  params.forEach(p => {
+    sel.innerHTML += `<option value="${p}">${p}</option>`;
+  });
+}
+
+function sortTable(col) {
+  if (col === -1) return; // param label column
+  if (sortCol === col) sortDir *= -1;
+  else { sortCol = col; sortDir = 1; }
+  // Sort by parameter at index col
+  const paramName = params[0]; // default sort by first param (售价)
+  const sorted = [...comps].sort((a, b) => {
+    const va = a[paramName] || ''; const vb = b[paramName] || '';
+    const na = parseFloat(va); const nb = parseFloat(vb);
+    if (!isNaN(na) && !isNaN(nb)) return sortDir * (na - nb);
+    return sortDir * String(va).localeCompare(String(vb));
+  });
+  const tbody = document.querySelector('#mainTable tbody');
+  tbody.innerHTML = '';
+  params.forEach(p => {
+    let tr = '<tr>';
+    tr += `<td class="param-label">${p}</td>`;
+    sorted.forEach(c => {
+      const v = c[p] || '';
+      let cls = '';
+      if (p === '售价') {
+        const pr = parsePrice(v);
+        const allSorted = sorted.map(x => parsePrice(x['售价']));
+        const mn = Math.min(...allSorted);
+        if (pr === mn) cls = ' highlight-cell';
+      }
+      if (p === '子销量') {
+        const sl = parseSales(v);
+        const allS = sorted.map(x => parseSales(x['子销量'])).filter(s => s !== null);
+        if (sl && allS.length > 0 && sl === Math.max(...allS)) cls = ' highlight-cell';
+      }
+      tr += `<td class="${cls}">${v || '—'}</td>`;
+    });
+    tr += '</tr>';
+    tbody.innerHTML += tr;
+  });
+  
+  // Update header
+  document.querySelectorAll('#mainTable th').forEach((th, i) => {
+    th.classList.remove('sorted');
+    if (i === col + 1) th.classList.add('sorted');
+  });
+}
+
+function filterTable() {
+  const search = document.getElementById('tableSearch').value.toLowerCase();
+  const filterParam = document.getElementById('paramFilter').value;
+  const rows = document.querySelectorAll('#mainTable tbody tr');
+  rows.forEach(row => {
+    const paramName = row.querySelector('.param-label').textContent.toLowerCase();
+    let match = search === '' || paramName.includes(search);
+    if (filterParam !== 'all') {
+      match = match && paramName === filterParam.toLowerCase();
+    }
+    row.style.display = match ? '' : 'none';
+  });
+}
+
+// ====== CHART: Overview ======
+let overviewCharts = {};
+
+function drawOverviewCharts() {
+  // Price bar chart
+  if (overviewCharts.price) overviewCharts.price.destroy();
+  const ctx1 = document.getElementById('chartPrice').getContext('2d');
+  overviewCharts.price = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: comps.map(c => shortASIN(c.ASIN)),
+      datasets: [{
+        label: '售价 (USD)',
+        data: comps.map(c => parsePrice(c['售价'])),
+        backgroundColor: comps.map(c => {
+          const p = parsePrice(c['售价']);
+          const all = comps.map(x => parsePrice(x['售价']));
+          const mn = Math.min(...all), mx = Math.max(...all);
+          return p === mn ? '#16a34a' : p === mx ? '#dc2626' : '#93c5fd';
+        }),
+        borderRadius: 6,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: false, ticks: { callback: v => '$'+v }, grid: { color: '#f1f5f9' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Sales bar chart
+  if (overviewCharts.sales) overviewCharts.sales.destroy();
+  const ctx2 = document.getElementById('chartSales').getContext('2d');
+  const slData = comps.map(c => parseSales(c['子销量']) || 0);
+  overviewCharts.sales = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: comps.map(c => shortASIN(c.ASIN)),
+      datasets: [{
+        label: '子销量',
+        data: slData,
+        backgroundColor: slData.map(s => s >= 3000 ? '#2563eb' : s >= 500 ? '#60a5fa' : '#bfdbfe'),
+        borderRadius: 6,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Bubble chart
+  if (overviewCharts.bubble) overviewCharts.bubble.destroy();
+  const ctx3 = document.getElementById('chartBubble').getContext('2d');
+  const w200 = comps.filter(c => c['额定功率'].includes('200'));
+  const w300 = comps.filter(c => c['额定功率'].includes('300'));
+  overviewCharts.bubble = new Chart(ctx3, {
+    type: 'bubble',
+    data: {
+      datasets: [
+        {
+          label: '200W',
+          data: w200.map(c => ({
+            x: parsePrice(c['售价']),
+            y: parseSales(c['子销量']) || 0,
+            r: 10
+          })),
+          backgroundColor: 'rgba(37, 99, 235, 0.65)',
+          borderColor: '#2563eb',
+          borderWidth: 1
+        },
+        {
+          label: '300W',
+          data: w300.map(c => ({
+            x: parsePrice(c['售价']),
+            y: parseSales(c['子销量']) || 0,
+            r: 12
+          })),
+          backgroundColor: 'rgba(234, 88, 12, 0.65)',
+          borderColor: '#ea580c',
+          borderWidth: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { title: { display: true, text: '售价 (USD)' }, grid: { color: '#f1f5f9' } },
+        y: { title: { display: true, text: '子销量' }, grid: { color: '#f1f5f9' } }
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const ds = ctx.dataset.label;
+              const idx = ctx.dataIndex;
+              const pool = ds === '200W' ? w200 : w300;
+              const c = pool[idx];
+              return `${c.ASIN}: $${ctx.raw.x} · 销量 ${ctx.raw.y}`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// ====== CHART: Price Analysis ======
+let priceCharts = {};
+
+function drawPriceCharts() {
+  // Price group
+  if (priceCharts.group) priceCharts.group.destroy();
+  const ctx1 = document.getElementById('chartPriceGroup').getContext('2d');
+  const w200c = comps.filter(c => c['额定功率'].includes('200'));
+  const w300c = comps.filter(c => c['额定功率'].includes('300'));
+  
+  priceCharts.group = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: w200c.map(c => shortASIN(c.ASIN)).concat(w300c.map(c => shortASIN(c.ASIN))),
+      datasets: [{
+        label: '200W 产品',
+        data: [...w200c.map(c => parsePrice(c['售价'])), ...w300c.map(() => null)],
+        backgroundColor: '#93c5fd',
+        borderRadius: 6
+      }, {
+        label: '300W 产品',
+        data: [...w200c.map(() => null), ...w300c.map(c => parsePrice(c['售价']))],
+        backgroundColor: '#fdba74',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        tooltip: { callbacks: { label: ctx => ctx.raw !== null ? '$'+ctx.raw : '' } }
+      },
+      scales: {
+        y: { beginAtZero: false, ticks: { callback: v => '$'+v }, grid: { color: '#f1f5f9' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Price-Sales (scatter with labels)
+  if (priceCharts.ps) priceCharts.ps.destroy();
+  const ctx2 = document.getElementById('chartPriceSales').getContext('2d');
+  priceCharts.ps = new Chart(ctx2, {
+    type: 'scatter',
+    data: {
+      datasets: comps.map(c => ({
+        label: shortASIN(c.ASIN),
+        data: [{ x: parsePrice(c['售价']), y: parseSales(c['子销量']) || 0 }],
+        backgroundColor: c['额定功率'].includes('200') ? '#2563eb' : '#ea580c',
+        pointRadius: 8,
+        pointHoverRadius: 12
+      }))
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { title: { display: true, text: '售价 (USD)' }, grid: { color: '#f1f5f9' } },
+        y: { title: { display: true, text: '子销量' }, grid: { color: '#f1f5f9' } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const c = comps[ctx.datasetIndex];
+              return `${c.ASIN}: $${ctx.raw.x} · 销量 ${ctx.raw.y}`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// ====== CHART: Features ======
+let featureCharts = {};
+
+function drawFeatureCharts() {
+  // USB config
+  if (featureCharts.usb) featureCharts.usb.destroy();
+  const ctx1 = document.getElementById('chartUSB').getContext('2d');
+  const usbA4 = comps.filter(c => c['USB-A 数量'].startsWith('4')).length;
+  const usbA2 = comps.filter(c => c['USB-A 数量'].startsWith('2')).length;
+  const usbC2 = comps.filter(c => c['USB-C 数量'] === '2个').length;
+  const usbC1 = comps.filter(c => c['USB-C 数量'].startsWith('1')).length;
+  const usbC0 = comps.filter(c => c['USB-C 数量'] === '0').length;
+  
+  featureCharts.usb = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: ['4×USB-A', '2×USB-A', '2×USB-C', '1×USB-C', '0×USB-C'],
+      datasets: [{
+        data: [usbA4, usbA2, usbC2, usbC1, usbC0],
+        backgroundColor: ['#2563eb','#60a5fa','#ea580c','#fdba74','#e2e8f0'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Waveform
+  if (featureCharts.wave) featureCharts.wave.destroy();
+  const ctx2 = document.getElementById('chartWaveform').getContext('2d');
+  const pure = comps.filter(c => c['实验波形'].includes('纯正弦波')).length;
+  const mod = comps.filter(c => c['实验波形'].includes('修正正弦波')).length;
+  featureCharts.wave = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels: ['纯正弦波', '修正正弦波'],
+      datasets: [{
+        data: [pure, mod],
+        backgroundColor: ['#2563eb', '#e2e8f0'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        tooltip: { callbacks: { label: ctx => `${ctx.label}: ${ctx.raw} 款` } }
+      }
+    }
+  });
+
+  // Certifications
+  if (featureCharts.cert) featureCharts.cert.destroy();
+  const ctx3 = document.getElementById('chartCert').getContext('2d');
+  const certCounts = {};
+  comps.forEach(c => {
+    const cert = c['认证'] || '未约定';
+    certCounts[cert] = (certCounts[cert] || 0) + 1;
+  });
+  const certLabels = Object.keys(certCounts);
+  const certData = Object.values(certCounts);
+  const certColors = ['#2563eb','#7c3aed','#16a34a','#ea580c','#eab308','#64748b','#0ea5e9'];
+  featureCharts.cert = new Chart(ctx3, {
+    type: 'bar',
+    data: {
+      labels: certLabels,
+      datasets: [{
+        data: certData,
+        backgroundColor: certLabels.map((_,i) => certColors[i % certColors.length]),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Warranty
+  if (featureCharts.warranty) featureCharts.warranty.destroy();
+  const ctx4 = document.getElementById('chartWarranty').getContext('2d');
+  const w1y = comps.filter(c => c['质保'] === '1年').length;
+  const w18m = comps.filter(c => c['质保'] === '18个月').length;
+  const w2y = comps.filter(c => c['质保'] === '2年').length;
+  featureCharts.warranty = new Chart(ctx4, {
+    type: 'bar',
+    data: {
+      labels: ['1年', '18个月', '2年'],
+      datasets: [{
+        data: [w1y, w18m, w2y],
+        backgroundColor: ['#bfdbfe','#60a5fa','#2563eb'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ====== INIT ======
+buildCompareTable();
+drawOverviewCharts();
+switchTab('overview');
+</script>
+
+</body>
+</html>
